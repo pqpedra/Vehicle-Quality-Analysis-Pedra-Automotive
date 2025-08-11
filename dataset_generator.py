@@ -29,10 +29,16 @@ for i in range(num_rows):
     model = random.choice(models)   #generate Model randomly inside string of possible choices
     market = random.choice(markets) #generate Market randomly inside string of possible choices
     vin = generate_vin(model)       #calls for generate_vin function to add Model + 14 chars and compose 17 chars VIN
-    offline_date = random_date(start_date, end_date).strftime("%Y-%m-%d")
-    rows.append([model, market, vin, offline_date])
 
-df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN', 'OFFLINE_DATE'])
+    offline_date_dt = random_date(start_date, end_date)
+    retail_date_dt = timedelta(days=5) + random_date(offline_date_dt, end_date)
+    
+    offline_date = offline_date_dt.strftime("%Y-%m-%d")
+    retail_date = retail_date_dt.strftime("%Y-%m-%d")
+
+    rows.append([model, market, vin, offline_date, retail_date])
+
+df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN', 'OFFLINE_DATE', 'RETAIL_DATE'])
 
 file_path = 'vehicle_quality_dataset.csv'
 df.to_csv(file_path, index=False)
