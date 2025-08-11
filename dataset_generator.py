@@ -1,6 +1,7 @@
 import pandas as pd
 import random
 import string
+from datetime import datetime, timedelta
 
 # Define models and markets
 models = ['A01', 'B23', 'C45', 'D67']
@@ -12,18 +13,27 @@ def generate_vin(model):
     random_part = ''.join(random.choices(chars, k=14))
     return model + random_part
 
+def random_date(start, end):
+    # Generate a random datetime between start and end date defined by user
+    delta = end - start
+    random_days = random.randint(0, delta.days)
+    return start + timedelta(days=random_days)
+
+start_date = datetime.strptime("2018-04-17", "%Y-%m-%d")
+end_date = datetime.strptime("2024-12-31", "%Y-%m-%d")
+
 rows = []
-num_rows = 90000
+num_rows = 1000  #input number of rows desired to generate in dataset
 
-for _ in range(num_rows):
-    model = random.choice(models)
-    market = random.choice(markets)
-    vin = generate_vin(model)
-    rows.append([model, market, vin])
+for i in range(num_rows):
+    model = random.choice(models)   #generate Model randomly inside string of possible choices
+    market = random.choice(markets) #generate Market randomly inside string of possible choices
+    vin = generate_vin(model)       #calls for generate_vin function to add Model + 14 chars and compose 17 chars VIN
+    offline_date = random_date(start_date, end_date).strftime("%Y-%m-%d")
+    rows.append([model, market, vin, offline_date])
 
-df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN'])
+df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN', 'OFFLINE_DATE'])
 
-# Save to CSV
-df.to_csv('vehicle_quality_dataset_sample.csv', index=False)
-
-print('Dataset generated with 90,000 rows and saved as vehicle_quality_dataset_sample.csv')
+file_path = 'vehicle_quality_dataset.csv'
+df.to_csv(file_path, index=False)
+file_path
