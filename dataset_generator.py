@@ -2,6 +2,7 @@ import pandas as pd
 import random
 import string
 from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 # Define models and markets
 models = ['A01', 'B23', 'C45', 'D67']
@@ -23,7 +24,8 @@ start_date = datetime.strptime("2018-04-17", "%Y-%m-%d")
 end_date = datetime.strptime("2024-12-31", "%Y-%m-%d")
 
 rows = []
-num_rows = 1000  #input number of rows desired to generate in dataset
+num_rows = 1000                     #input number of rows desired to generate in dataset
+mis = 0                             #MIS = Months in Service - qty of month that the vehicle is with customer until repair happens
 
 for i in range(num_rows):
     model = random.choice(models)   #generate Model randomly inside string of possible choices
@@ -32,13 +34,21 @@ for i in range(num_rows):
 
     offline_date_dt = random_date(start_date, end_date)
     retail_date_dt = timedelta(days=5) + random_date(offline_date_dt, end_date)
+    repair_date_dt = random_date(offline_date_dt, end_date)
     
     offline_date = offline_date_dt.strftime("%Y-%m-%d")
     retail_date = retail_date_dt.strftime("%Y-%m-%d")
+    repair_date = repair_date_dt.strftime("%Y-%m-%d")
 
-    rows.append([model, market, vin, offline_date, retail_date])
+    if repair_date_dt < retail_date_dt:
+        mis = 0
+    else:
+        diff = relativedelta(repair_date_dt, retail_date_dt)
+        mis = diff.years * 12 + diff.months
 
-df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN', 'OFFLINE_DATE', 'RETAIL_DATE'])
+    rows.append([model, market, vin, offline_date, retail_date, repair_date, mis])
+
+df = pd.DataFrame(rows, columns=['MODEL', 'MARKET', 'VIN', 'OFFLINE_DATE', 'RETAIL_DATE', 'REPAIR_DATE', 'MIS'])
 
 file_path = 'vehicle_quality_dataset.csv'
 df.to_csv(file_path, index=False)
